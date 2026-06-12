@@ -1,6 +1,6 @@
 # UniBooks Midrand — C2C Textbook Marketplace
 
-ITECA3-12 Web Development & E-Commerce — Summative Assessment (Deliverable 2).
+ITECA3-12 Web Development & E-Commerce — Summative Assessment.
 A Consumer-to-Consumer marketplace where Midrand students buy and sell prescribed
 textbooks, with **escrow-protected payments** and a **Role-Based Access Control
 (RBAC)** admin website.
@@ -29,8 +29,6 @@ UniBooks/
 │   ├── admin/                  (admin site — RBAC)
 │   ├── includes/               (config, db, auth/RBAC, helpers, header/footer)
 │   └── assets/ (css, js, img, uploads)
-├── diagrams/                   ← PlantUML sources + rendered PNGs
-└── tools/                      ← document/diagram build scripts (not deployed)
 ```
 
 ## Run locally (XAMPP)
@@ -85,12 +83,3 @@ Admin website: `/admin/login.php`.
 - Output escaping (`htmlspecialchars`) against XSS.
 - RBAC `require_role()` guard on every admin page; image-upload type/size
   validation; uploads folder blocked from executing scripts.
-
-## Regenerating diagrams / the Word document (optional)
-
-```
-# diagrams (needs Java)
-cd diagrams && java -jar ../tools/plantuml.jar -charset UTF-8 -tpng *.puml
-# combined Word document (needs Node)
-cd tools && npm install && node build_doc.js
-```

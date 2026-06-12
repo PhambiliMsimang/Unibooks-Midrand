@@ -21,9 +21,6 @@ You need three things: **XAMPP**, a **web browser**, and this folder.
 2. Click **Start** next to **Apache** — the row turns green.
 3. Click **Start** next to **MySQL** — the row turns green.
 
-   ⚠ If Apache won't start, port 80 is probably taken by IIS or Skype. Close
-   them or change Apache's port in *Config → httpd.conf*.
-
 ## 3.  Copy the project into XAMPP's web folder
 
 1. Open File Explorer to `C:\xampp\htdocs\`
@@ -57,7 +54,7 @@ You should now have files like
 
 1. In a browser tab, go to **http://localhost/unibooks/setup.php**
 2. You should see a green "Database seeded successfully" page with the demo
-   login details. ✅
+   login details. 
 3. **Important:** delete `C:\xampp\htdocs\unibooks\setup.php` now so it
    can't be run twice.
 
@@ -83,29 +80,3 @@ You should now have files like
 
 ---
 
-## Common problems
-
-| Symptom | Fix |
-|---|---|
-| "Database connection failed" | MySQL isn't running. Start it from XAMPP. |
-| White page, no content | PHP error. In `includes\config.php` make sure the local branch is being used (it auto-detects `localhost` so this is usually fine). Check `C:\xampp\apache\logs\error.log`. |
-| 404 on `localhost/unibooks/` | The files are in the wrong folder. Re-check step 3. |
-| Apache won't start (port 80) | Close Skype, IIS, or any other web server. |
-
----
-
-## Taking screenshots (for Deliverable 2)
-
-- **Windows + Shift + S** opens the snipping tool — drag a rectangle.
-- For phone / tablet / desktop responsive shots: in Chrome press **F12**
-  → click the device icon (📱 top-left of DevTools) → pick "iPhone 12"
-  or "iPad" from the dropdown → take a screenshot.
-
-You need to drop screenshots into the boxes marked `[ INSERT SCREENSHOT: ... ]`
-in your Word document.
-
----
-
-## When you're ready for the live server (Deliverable 3 / 4)
-
-Open `README.md` — it has the step-by-step InfinityFree deployment.
