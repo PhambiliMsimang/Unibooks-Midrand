@@ -1,0 +1,70 @@
+@startuml db_schema
+!pragma layout smetana
+skinparam dpi 150
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor #FFFFFF
+  HeaderBackgroundColor #11324d
+  BorderColor #1c4f78
+  FontColor #11324d
+  ArrowColor #11324d
+}
+hide methods
+hide circle
+
+class roles <<table>> {
+  + id : INT  <<PK, AI>>
+  --
+  name : VARCHAR(20) <<UNIQUE>>
+  description : VARCHAR(120)
+}
+
+class users <<table>> {
+  + id : INT  <<PK, AI>>
+  --
+  full_name : VARCHAR(120)
+  email : VARCHAR(160) <<UNIQUE>>
+  password_hash : VARCHAR(255)
+  ~ role_id : INT <<FK -> roles.id>>
+  campus : VARCHAR(60)
+  phone : VARCHAR(20)
+  status : ENUM('active','suspended')
+  created_at : DATETIME
+}
+
+class listings <<table>> {
+  + id : INT  <<PK, AI>>
+  --
+  ~ seller_id : INT <<FK -> users.id>>
+  title : VARCHAR(180)
+  author : VARCHAR(120)
+  isbn : VARCHAR(20)
+  course_code : VARCHAR(30)
+  edition : VARCHAR(30)
+  condition_grade : ENUM
+  price : DECIMAL(10,2)
+  description : TEXT
+  image : VARCHAR(160)
+  status : ENUM('available','pending','sold','removed')
+  created_at : DATETIME
+}
+
+class orders <<table>> {
+  + id : INT  <<PK, AI>>
+  --
+  ~ listing_id : INT <<FK -> listings.id>>
+  ~ buyer_id : INT <<FK -> users.id>>
+  ~ seller_id : INT <<FK -> users.id>>
+  amount : DECIMAL(10,2)
+  escrow_status : ENUM('held','released','refunded','disputed')
+  created_at : DATETIME
+}
+
+roles "1" --o "0..*" users : role_id
+users "1" --o "0..*" listings : seller_id
+listings "1" --o "0..*" orders : listing_id
+users "1" --o "0..*" orders : buyer_id
+users "1" --o "0..*" orders : seller_id
+@enduml

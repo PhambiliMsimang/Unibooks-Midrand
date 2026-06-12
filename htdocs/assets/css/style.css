@@ -1,0 +1,109 @@
+/* =========================================================================
+   UniBooks Midrand - custom theme on top of Bootstrap 5
+   Mobile-first; layout adapts for phone / tablet / desktop via Bootstrap grid.
+   ========================================================================= */
+:root{
+  --ub-navy:#11324d;
+  --ub-navy-2:#1c4f78;
+  --ub-teal:#1aa9a0;
+  --ub-amber:#f0a500;
+  --ub-bg:#f4f7fa;
+  --ub-ink:#1d2733;
+}
+
+body{
+  background:var(--ub-bg);
+  color:var(--ub-ink);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+}
+
+a{color:var(--ub-navy-2);text-decoration:none;}
+a:hover{text-decoration:underline;}
+
+/* ---- Navbar ---- */
+.ub-navbar{
+  background:linear-gradient(90deg,var(--ub-navy),var(--ub-navy-2));
+  box-shadow:0 2px 8px rgba(0,0,0,.12);
+}
+.ub-navbar .navbar-brand,
+.ub-navbar .nav-link{color:#fff !important;}
+.ub-navbar .nav-link:hover{color:var(--ub-amber) !important;text-decoration:none;}
+.ub-accent{color:var(--ub-amber);}
+
+/* ---- Hero ---- */
+.ub-hero{
+  background:linear-gradient(120deg,var(--ub-navy),var(--ub-teal));
+  color:#fff;
+}
+.ub-hero .btn-outline-light:hover{color:var(--ub-navy);}
+
+/* ---- Cards ---- */
+.ub-card{
+  border:1px solid #e3e9f0;
+  border-radius:14px;
+  box-shadow:0 1px 3px rgba(17,50,77,.06);
+  background:#fff;
+}
+.ub-card:hover{box-shadow:0 6px 18px rgba(17,50,77,.10);}
+
+/* ---- Book thumbnail ---- */
+.ub-thumb{
+  position:relative;
+  height:170px;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#e9eff5,#dde7f0);
+  border-radius:14px 14px 0 0;overflow:hidden;
+}
+.ub-thumb img{width:100%;height:100%;object-fit:cover;}
+.ub-thumb i{font-size:3.4rem;color:var(--ub-navy-2);opacity:.55;}
+.ub-thumb-lg{height:340px;border-radius:14px;}
+
+.ub-price{color:var(--ub-navy);font-weight:700;}
+
+/* ---- Condition / status / escrow badges ---- */
+.ub-cond{position:absolute;top:10px;right:10px;text-transform:capitalize;}
+.ub-cond-new{background:#157347;}
+.ub-cond-like_new{background:#1aa9a0;}
+.ub-cond-good{background:#0d6efd;}
+.ub-cond-fair{background:#6c757d;}
+
+.ub-status,.ub-escrow{text-transform:capitalize;}
+.ub-status-available{background:#157347;}
+.ub-status-pending{background:#f0a500;color:#1d2733;}
+.ub-status-sold{background:#6c757d;}
+.ub-status-removed{background:#b02a37;}
+.ub-status-active{background:#157347;}
+.ub-status-suspended{background:#b02a37;}
+
+.ub-escrow-held{background:#f0a500;color:#1d2733;}
+.ub-escrow-released{background:#157347;}
+.ub-escrow-refunded{background:#6c757d;}
+.ub-escrow-disputed{background:#b02a37;}
+
+/* ---- Tables ---- */
+.ub-table thead th{
+  background:#eef3f8;color:var(--ub-navy);
+  font-size:.82rem;text-transform:uppercase;letter-spacing:.03em;
+}
+
+/* ---- Footer ---- */
+.ub-footer{background:var(--ub-navy);color:#cdd9e4;}
+.ub-footer a{color:#cdd9e4;}
+.ub-footer a:hover{color:var(--ub-amber);}
+.ub-footer h6{color:#fff;}
+
+/* ---- Admin console ---- */
+.ub-admin{background:#eef2f6;}
+.ub-admin-bar{background:var(--ub-navy);}
+.ub-admin-nav .list-group-item{border:none;border-radius:8px;margin-bottom:4px;color:var(--ub-ink);}
+.ub-admin-nav .list-group-item.active{background:var(--ub-navy-2);color:#fff;}
+.ub-admin-login{min-height:100vh;background:linear-gradient(120deg,var(--ub-navy),var(--ub-teal));}
+.ub-stat{position:relative;overflow:hidden;}
+.ub-stat-icon{position:absolute;right:14px;bottom:6px;font-size:2.6rem;opacity:.18;}
+
+/* ---- Small-screen tweaks ---- */
+@media (max-width:575px){
+  .ub-hero h1{font-size:1.6rem;}
+  .ub-thumb{height:150px;}
+  .ub-thumb-lg{height:240px;}
+}

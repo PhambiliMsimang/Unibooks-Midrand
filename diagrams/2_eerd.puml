@@ -1,0 +1,76 @@
+@startuml eerd
+!pragma layout smetana
+skinparam dpi 150
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor #FFFFFF
+  HeaderBackgroundColor #FFFFFF
+  BorderColor #1c4f78
+  ArrowColor #11324d
+  FontColor #11324d
+}
+skinparam entity {
+  BackgroundColor #FFFFFF
+  HeaderBackgroundColor #FFFFFF
+  BorderColor #1c4f78
+  FontColor #11324d
+}
+hide circle
+hide stereotype
+
+entity ROLE {
+  * id : INT <<PK>>
+  --
+  name : VARCHAR
+  description : VARCHAR
+}
+
+entity USER {
+  * id : INT <<PK>>
+  --
+  full_name : VARCHAR
+  email : VARCHAR <<UQ>>
+  password_hash : VARCHAR
+  # role_id : INT <<FK>>
+  campus : VARCHAR
+  phone : VARCHAR
+  status : ENUM(active,suspended)
+  created_at : DATETIME
+}
+
+entity LISTING {
+  * id : INT <<PK>>
+  --
+  # seller_id : INT <<FK>>
+  title : VARCHAR
+  author : VARCHAR
+  isbn : VARCHAR
+  course_code : VARCHAR
+  edition : VARCHAR
+  condition_grade : ENUM
+  price : DECIMAL
+  description : TEXT
+  image : VARCHAR
+  status : ENUM(available,pending,sold,removed)
+  created_at : DATETIME
+}
+
+entity "ORDER (ESCROW)" as ORDERS {
+  * id : INT <<PK>>
+  --
+  # listing_id : INT <<FK>>
+  # buyer_id : INT <<FK>>
+  # seller_id : INT <<FK>>
+  amount : DECIMAL
+  escrow_status : ENUM(held,released,refunded,disputed)
+  created_at : DATETIME
+}
+
+ROLE ||--o{ USER : "classifies"
+USER ||--o{ LISTING : "sells"
+USER ||--o{ ORDERS : "buys"
+USER ||--o{ ORDERS : "is paid for"
+LISTING ||--o| ORDERS : "is purchased in"
+@enduml

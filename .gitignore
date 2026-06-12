@@ -1,0 +1,24 @@
+# Build tooling and template scaffolding — not part of the website source
+tools/
+_d2_unpacked/
+_d3_unpacked/
+
+# Word documents — submitted separately on Turnitin, not via GitHub
+*.docx
+~$*
+
+# Deployment artifacts
+htdocs/unibooks.zip
+htdocs/unibooks*.zip
+
+# User-uploaded book images (keep the folder, not its contents)
+htdocs/assets/uploads/*
+!htdocs/assets/uploads/.gitkeep
+!htdocs/assets/uploads/.htaccess
+
+# Local PHP / editor noise
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
