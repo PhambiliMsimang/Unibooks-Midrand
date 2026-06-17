@@ -8,7 +8,7 @@ $roles = db()->query('SELECT id, name FROM roles ORDER BY name')->fetchAll();
 
 $id = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
 $editing = $id > 0;
-$user = ['full_name'=>'','email'=>'','campus'=>'','phone'=>'',
+$user = ['full_name'=>'','email'=>'','campus'=>'','phone'=>'','id_number'=>'',
          'role_id'=>2,'status'=>'active'];
 
 if ($editing) {
@@ -28,6 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $user['email']     = strtolower(clean($_POST['email'] ?? ''));
     $user['campus']    = clean($_POST['campus'] ?? '');
     $user['phone']     = clean($_POST['phone'] ?? '');
+    $user['id_number'] = clean($_POST['id_number'] ?? '');
     $user['role_id']   = (int) ($_POST['role_id'] ?? 2);
     $user['status']    = in_array($_POST['status'] ?? '', ['active','suspended'], true)
                          ? $_POST['status'] : 'active';
@@ -47,9 +48,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$errors) {
         if ($editing) {
             db()->prepare(
-                'UPDATE users SET full_name=?, email=?, campus=?, phone=?, role_id=?, status=?
-                 WHERE id=?'
+                'UPDATE users SET full_name=?, email=?, campus=?, phone=?, id_number=?,
+                                  role_id=?, status=? WHERE id=?'
             )->execute([$user['full_name'],$user['email'],$user['campus'],$user['phone'],
+                        $user['id_number'] ?: null,
                         $user['role_id'],$user['status'],$id]);
             if ($password !== '') {
                 db()->prepare('UPDATE users SET password_hash=? WHERE id=?')
@@ -58,11 +60,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash('User updated.');
         } else {
             db()->prepare(
-                'INSERT INTO users (full_name,email,password_hash,role_id,campus,phone,status)
-                 VALUES (?,?,?,?,?,?,?)'
+                'INSERT INTO users (full_name,email,password_hash,role_id,campus,phone,id_number,status)
+                 VALUES (?,?,?,?,?,?,?,?)'
             )->execute([$user['full_name'],$user['email'],
                         password_hash($password, PASSWORD_DEFAULT),
-                        $user['role_id'],$user['campus'],$user['phone'],$user['status']]);
+                        $user['role_id'],$user['campus'],$user['phone'],
+                        $user['id_number'] ?: null, $user['status']]);
             flash('User created.');
         }
         redirect('users.php');
@@ -106,6 +109,12 @@ require __DIR__ . '/../includes/admin_header.php';
           <input class="form-control" name="campus" value="<?= e($user['campus']) ?>"></div>
         <div class="col-md-5 mb-3"><label class="form-label">Phone</label>
           <input class="form-control" name="phone" value="<?= e($user['phone']) ?>"></div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">ID number</label>
+        <input class="form-control" name="id_number"
+               value="<?= e($user['id_number'] ?? '') ?>"
+               placeholder="13-digit South African ID number">
       </div>
       <div class="mb-3">
         <label class="form-label">Password <?= $editing ? '(leave blank to keep)' : '*' ?></label>

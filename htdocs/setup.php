@@ -27,25 +27,28 @@ try {
     $hash = fn(string $pw) => password_hash($pw, PASSWORD_DEFAULT);
 
     $insertUser = $pdo->prepare(
-        'INSERT INTO users (full_name, email, password_hash, role_id, campus, phone)
-         VALUES (?,?,?,?,?,?)'
+        'INSERT INTO users (full_name, email, password_hash, role_id, campus, phone, id_number)
+         VALUES (?,?,?,?,?,?,?)'
     );
 
     // --- Admin ---
     $insertUser->execute(['Site Administrator', 'admin@unibooks.co.za',
-        $hash('Admin@123'), $roleAdmin, 'Midrand HQ', '0110000000']);
+        $hash('Admin@123'), $roleAdmin, 'Midrand HQ', '0110000000', null]);
 
-    // --- Demo students ---
+    // --- Demo students ---  (ID numbers are clearly-fake demo placeholders)
     $insertUser->execute(['Thabo Mokoena', 'thabo@student.co.za',
-        $hash('Student@123'), $roleStudent, 'Eduvos Midrand', '0821112222']);
+        $hash('Student@123'), $roleStudent, 'Eduvos Midrand', '0821112222',
+        '0001015800082']);
     $thabo = (int) $pdo->lastInsertId();
 
     $insertUser->execute(['Aisha Patel', 'aisha@student.co.za',
-        $hash('Student@123'), $roleStudent, 'Stadio Midrand', '0833334444']);
+        $hash('Student@123'), $roleStudent, 'Stadio Midrand', '0833334444',
+        '0002020800089']);
     $aisha = (int) $pdo->lastInsertId();
 
     $insertUser->execute(['Lerato Dlamini', 'lerato@student.co.za',
-        $hash('Student@123'), $roleStudent, 'Eduvos Midrand', '0845556666']);
+        $hash('Student@123'), $roleStudent, 'Eduvos Midrand', '0845556666',
+        '0003150800086']);
     $lerato = (int) $pdo->lastInsertId();
 
     // --- Sample listings ---
@@ -71,9 +74,10 @@ try {
         "SELECT id FROM listings WHERE course_code='BMAN101' LIMIT 1"
     )->fetchColumn();
     $pdo->prepare(
-        "INSERT INTO orders (listing_id, buyer_id, seller_id, amount, escrow_status)
-         VALUES (?,?,?,?, 'held')"
-    )->execute([$bmanId, $aisha, $thabo, 650.00]);
+        "INSERT INTO orders (listing_id, buyer_id, seller_id, amount, payment_ref, escrow_status)
+         VALUES (?,?,?,?,?, 'held')"
+    )->execute([$bmanId, $aisha, $thabo, 650.00,
+                'SBX-' . strtoupper(bin2hex(random_bytes(4)))]);
     $pdo->prepare("UPDATE listings SET status='pending' WHERE id=?")->execute([$bmanId]);
 
 } catch (Throwable $ex) {

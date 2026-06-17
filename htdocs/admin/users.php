@@ -37,7 +37,7 @@ require __DIR__ . '/../includes/admin_header.php';
   <div class="table-responsive">
     <table class="table align-middle mb-0 ub-table">
       <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Campus</th>
-        <th>Status</th><th>Joined</th><th></th></tr></thead>
+        <th>ID number</th><th>Status</th><th>Joined</th><th></th></tr></thead>
       <tbody>
       <?php foreach ($users as $usr): ?>
         <tr>
@@ -46,6 +46,7 @@ require __DIR__ . '/../includes/admin_header.php';
           <td><span class="badge <?= $usr['role_name']==='admin'?'bg-danger':'bg-info' ?>">
             <?= e($usr['role_name']) ?></span></td>
           <td class="small"><?= e($usr['campus'] ?: '-') ?></td>
+          <td class="small text-muted"><?= e($usr['id_number'] ?: '-') ?></td>
           <td><span class="badge ub-status ub-status-<?= e($usr['status']) ?>">
             <?= e($usr['status']) ?></span></td>
           <td class="small text-muted"><?= e(substr($usr['created_at'],0,10)) ?></td>

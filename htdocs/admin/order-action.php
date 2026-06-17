@@ -3,6 +3,14 @@
  * Admin escrow resolution.
  *   release -> pay the seller, listing marked sold
  *   refund  -> refund the buyer, listing back to available
+ *
+ * Disputed orders that the admin resolves count as "strikes" against the
+ * losing party. Three strikes auto-suspends the account:
+ *   - release on a disputed order -> +1 strike against the BUYER (false dispute)
+ *   - refund  on a disputed order -> +1 strike against the SELLER (bad listing)
+ *
+ * Only disputes (where dispute_reason IS NOT NULL) count toward strikes; a
+ * straight 'held' release with no dispute history is not a strike.
  */
 require_once __DIR__ . '/../includes/auth.php';
 require_role('admin', 'login.php');
@@ -26,16 +34,55 @@ if (!$order) {
     redirect('orders.php');
 }
 
+$wasDisputed = !empty($order['dispute_reason']);
+$strikeThreshold = 3;
+
 if ($action === 'release') {
     db()->prepare("UPDATE orders SET escrow_status='released' WHERE id=?")->execute([$id]);
     db()->prepare("UPDATE listings SET status='sold' WHERE id=?")
         ->execute([$order['listing_id']]);
     flash('Funds released to the seller.');
+
+    if ($wasDisputed) {
+        // Buyer raised a dispute that admin decided against - strike on buyer.
+        $countStmt = db()->prepare(
+            "SELECT COUNT(*) FROM orders
+             WHERE buyer_id = ? AND escrow_status = 'released'
+               AND dispute_reason IS NOT NULL"
+        );
+        $countStmt->execute([$order['buyer_id']]);
+        $strikes = (int) $countStmt->fetchColumn();
+
+        if ($strikes >= $strikeThreshold) {
+            db()->prepare("UPDATE users SET status='suspended' WHERE id=?")
+                ->execute([$order['buyer_id']]);
+            flash("Buyer has $strikes upheld disputes against them - account auto-suspended.",
+                  'warning');
+        }
+    }
 } elseif ($action === 'refund') {
     db()->prepare("UPDATE orders SET escrow_status='refunded' WHERE id=?")->execute([$id]);
     db()->prepare("UPDATE listings SET status='available' WHERE id=?")
         ->execute([$order['listing_id']]);
     flash('Buyer refunded; the book is back on sale.');
+
+    if ($wasDisputed) {
+        // Seller's listing was bad - strike on seller.
+        $countStmt = db()->prepare(
+            "SELECT COUNT(*) FROM orders
+             WHERE seller_id = ? AND escrow_status = 'refunded'
+               AND dispute_reason IS NOT NULL"
+        );
+        $countStmt->execute([$order['seller_id']]);
+        $strikes = (int) $countStmt->fetchColumn();
+
+        if ($strikes >= $strikeThreshold) {
+            db()->prepare("UPDATE users SET status='suspended' WHERE id=?")
+                ->execute([$order['seller_id']]);
+            flash("Seller has $strikes upheld disputes against them - account auto-suspended.",
+                  'warning');
+        }
+    }
 }
 
 redirect('orders.php');

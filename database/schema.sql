@@ -42,6 +42,7 @@ CREATE TABLE users (
     role_id       INT          NOT NULL,
     campus        VARCHAR(60)  DEFAULT NULL,
     phone         VARCHAR(20)  DEFAULT NULL,
+    id_number     VARCHAR(20)  DEFAULT NULL,
     status        ENUM('active','suspended') NOT NULL DEFAULT 'active',
     created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_users_role FOREIGN KEY (role_id) REFERENCES roles(id)
@@ -77,13 +78,15 @@ CREATE TABLE listings (
 --     disputed  buyer raised a dispute, awaiting admin decision
 -- -----------------------------------------------------------------------------
 CREATE TABLE orders (
-    id            INT AUTO_INCREMENT PRIMARY KEY,
-    listing_id    INT          NOT NULL,
-    buyer_id      INT          NOT NULL,
-    seller_id     INT          NOT NULL,
-    amount        DECIMAL(10,2) NOT NULL,
-    escrow_status ENUM('held','released','refunded','disputed') NOT NULL DEFAULT 'held',
-    created_at    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id             INT AUTO_INCREMENT PRIMARY KEY,
+    listing_id     INT          NOT NULL,
+    buyer_id       INT          NOT NULL,
+    seller_id      INT          NOT NULL,
+    amount         DECIMAL(10,2) NOT NULL,
+    payment_ref    VARCHAR(40)  DEFAULT NULL,
+    escrow_status  ENUM('held','released','refunded','disputed') NOT NULL DEFAULT 'held',
+    dispute_reason TEXT         DEFAULT NULL,
+    created_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_orders_listing FOREIGN KEY (listing_id) REFERENCES listings(id),
     CONSTRAINT fk_orders_buyer   FOREIGN KEY (buyer_id)   REFERENCES users(id),
     CONSTRAINT fk_orders_seller  FOREIGN KEY (seller_id)  REFERENCES users(id)

@@ -24,13 +24,18 @@ require __DIR__ . '/../includes/admin_header.php';
 <div class="card ub-card">
   <div class="table-responsive">
     <table class="table align-middle mb-0 ub-table">
-      <thead><tr><th>#</th><th>Book</th><th>Buyer</th><th>Seller</th>
+<thead><tr><th>#</th><th>Book</th><th>Buyer</th><th>Seller</th>
         <th>Amount</th><th>Escrow</th><th>Resolve</th></tr></thead>
       <tbody>
       <?php foreach ($rows as $o): ?>
         <tr class="<?= $o['escrow_status']==='disputed' ? 'table-warning' : '' ?>">
           <td><?= (int)$o['id'] ?></td>
-          <td class="small"><?= e($o['title']) ?></td>
+          <td class="small">
+            <?= e($o['title']) ?>
+            <?php if (!empty($o['payment_ref'])): ?>
+              <br><span class="text-muted">Ref: <?= e($o['payment_ref']) ?></span>
+            <?php endif; ?>
+          </td>
           <td class="small"><?= e($o['buyer']) ?></td>
           <td class="small"><?= e($o['seller']) ?></td>
           <td><?= money($o['amount']) ?></td>
@@ -53,6 +58,13 @@ require __DIR__ . '/../includes/admin_header.php';
             <?php endif; ?>
           </td>
         </tr>
+        <?php if (!empty($o['dispute_reason'])): ?>
+          <tr class="<?= $o['escrow_status']==='disputed' ? 'table-warning' : '' ?>">
+            <td colspan="7" class="small">
+              <strong>Dispute reason:</strong> <em><?= e($o['dispute_reason']) ?></em>
+            </td>
+          </tr>
+        <?php endif; ?>
       <?php endforeach; ?>
       <?php if (!$rows): ?>
         <tr><td colspan="7" class="text-center text-muted py-4">No orders yet.</td></tr>

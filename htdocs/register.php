@@ -7,7 +7,7 @@ if (is_logged_in()) {
 }
 
 $errors = [];
-$old = ['full_name' => '', 'email' => '', 'campus' => '', 'phone' => ''];
+$old = ['full_name' => '', 'email' => '', 'campus' => '', 'phone' => '', 'id_number' => ''];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
@@ -15,11 +15,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $old['email']     = strtolower(clean($_POST['email'] ?? ''));
     $old['campus']    = clean($_POST['campus'] ?? '');
     $old['phone']     = clean($_POST['phone'] ?? '');
+    $old['id_number'] = clean($_POST['id_number'] ?? '');
     $password         = (string) ($_POST['password'] ?? '');
     $confirm          = (string) ($_POST['confirm'] ?? '');
 
     if ($old['full_name'] === '')                 $errors[] = 'Full name is required.';
     if (!filter_var($old['email'], FILTER_VALIDATE_EMAIL)) $errors[] = 'A valid email is required.';
+    if (!preg_match('/^[0-9]{13}$/', $old['id_number'])) {
+        $errors[] = 'Please enter a valid 13-digit South African ID number.';
+    }
     if (strlen($password) < 8)                    $errors[] = 'Password must be at least 8 characters.';
     if ($password !== $confirm)                   $errors[] = 'Passwords do not match.';
 
@@ -30,17 +34,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[] = 'That email is already registered.';
         }
     }
+    if (!$errors) {
+        $dup = db()->prepare('SELECT id FROM users WHERE id_number = ?');
+        $dup->execute([$old['id_number']]);
+        if ($dup->fetch()) {
+            $errors[] = 'That ID number is already linked to an account.';
+        }
+    }
 
     if (!$errors) {
         $roleStudent = (int) db()->query("SELECT id FROM roles WHERE name='student'")->fetchColumn();
         $stmt = db()->prepare(
-            'INSERT INTO users (full_name, email, password_hash, role_id, campus, phone)
-             VALUES (?,?,?,?,?,?)'
+            'INSERT INTO users (full_name, email, password_hash, role_id, campus, phone, id_number)
+             VALUES (?,?,?,?,?,?,?)'
         );
         $stmt->execute([
             $old['full_name'], $old['email'],
             password_hash($password, PASSWORD_DEFAULT),
-            $roleStudent, $old['campus'], $old['phone'],
+            $roleStudent, $old['campus'], $old['phone'], $old['id_number'],
         ]);
         $_SESSION['user_id'] = (int) db()->lastInsertId();
         flash('Welcome to UniBooks, ' . $old['full_name'] . '!');
@@ -83,6 +94,16 @@ require __DIR__ . '/includes/header.php';
             <label class="form-label">Phone</label>
             <input class="form-control" name="phone" value="<?= e($old['phone']) ?>">
           </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">ID number</label>
+          <input class="form-control" name="id_number"
+                 inputmode="numeric" maxlength="13" pattern="[0-9]{13}"
+                 value="<?= e($old['id_number']) ?>" required
+                 placeholder="13-digit South African ID number">
+          <div class="form-text">Used only for account verification &mdash;
+            after three upheld disputes against you, your account will be
+            automatically suspended.</div>
         </div>
         <div class="mb-3">
           <label class="form-label">Password</label>

@@ -34,8 +34,13 @@ if ($action === 'confirm') {
         ->execute([$order['listing_id']]);
     flash('Thank you! The seller has been paid. Enjoy your textbook.');
 } elseif ($action === 'dispute') {
-    db()->prepare('UPDATE orders SET escrow_status = "disputed" WHERE id = ?')
-        ->execute([$orderId]);
+    $reason = trim((string) ($_POST['reason'] ?? ''));
+    if (strlen($reason) < 10) {
+        flash('Please describe the problem in at least 10 characters.', 'danger');
+        redirect('my-orders.php');
+    }
+    db()->prepare('UPDATE orders SET escrow_status = "disputed", dispute_reason = ? WHERE id = ?')
+        ->execute([$reason, $orderId]);
     flash('Dispute raised. An administrator will review this order shortly.', 'warning');
 }
 

@@ -55,13 +55,33 @@ require __DIR__ . '/includes/header.php';
               <input type="hidden" name="action" value="confirm">
               <button class="btn btn-success btn-sm"><i class="bi bi-check2-circle"></i> Confirm receipt</button>
             </form>
-            <form action="confirm-receipt.php" method="post" class="d-inline"
-                  onsubmit="return confirm('Raise a dispute? An admin will review this order.')">
-              <?= csrf_field() ?>
-              <input type="hidden" name="order_id" value="<?= (int)$o['id'] ?>">
-              <input type="hidden" name="action" value="dispute">
-              <button class="btn btn-outline-danger btn-sm">Raise dispute</button>
-            </form>
+            <button type="button" class="btn btn-outline-danger btn-sm"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#disputeForm<?= (int)$o['id'] ?>">
+              Raise dispute
+            </button>
+            <div class="collapse mt-2" id="disputeForm<?= (int)$o['id'] ?>">
+              <form action="confirm-receipt.php" method="post"
+                    class="card card-body bg-light">
+                <?= csrf_field() ?>
+                <input type="hidden" name="order_id" value="<?= (int)$o['id'] ?>">
+                <input type="hidden" name="action" value="dispute">
+                <label class="form-label small fw-bold">
+                  What is the problem with this order?
+                </label>
+                <textarea name="reason" class="form-control form-control-sm mb-2"
+                          rows="3" required minlength="10" maxlength="1000"
+                          placeholder="e.g. The book is missing chapters 4-7, or the condition is much worse than advertised."></textarea>
+                <div class="alert alert-warning py-2 small mb-2">
+                  <i class="bi bi-exclamation-triangle"></i>
+                  <strong>Consequences:</strong> An administrator will review your
+                  order within 24&nbsp;hours and either release the funds to the
+                  seller or refund you. Repeated bad-faith disputes may result in
+                  your account being suspended.
+                </div>
+                <button class="btn btn-danger btn-sm">Submit dispute</button>
+              </form>
+            </div>
           <?php elseif ($o['escrow_status'] === 'released'): ?>
             <div class="alert alert-success py-2 small mb-0">
               <i class="bi bi-check2-all"></i> Completed &mdash; seller paid out.</div>
@@ -70,7 +90,12 @@ require __DIR__ . '/includes/header.php';
               Refunded to you by an administrator.</div>
           <?php else: ?>
             <div class="alert alert-warning py-2 small mb-0">
-              <i class="bi bi-exclamation-triangle"></i> Disputed &mdash; under admin review.</div>
+              <i class="bi bi-exclamation-triangle"></i> Disputed &mdash; under
+              admin review.
+              <?php if (!empty($o['dispute_reason'])): ?>
+                <div class="mt-1">Your reason: <em><?= e($o['dispute_reason']) ?></em></div>
+              <?php endif; ?>
+            </div>
           <?php endif; ?>
         </div>
       </div>

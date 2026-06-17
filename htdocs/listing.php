@@ -69,6 +69,15 @@ require __DIR__ . '/includes/header.php';
     <ul class="list-unstyled small text-muted">
       <li><i class="bi bi-person"></i> Seller: <strong><?= e($b['seller']) ?></strong></li>
       <li><i class="bi bi-geo-alt"></i> Campus: <?= e($b['campus'] ?: 'Midrand') ?></li>
+      <?php if (!empty($b['phone'])): ?>
+        <li><i class="bi bi-telephone"></i> Contact seller:
+          <strong><?= e($b['phone']) ?></strong>
+          <a class="ms-1" target="_blank" rel="noopener"
+             href="https://wa.me/<?= e(preg_replace('/\D/', '', '27' . ltrim($b['phone'], '0'))) ?>">
+            (WhatsApp)
+          </a>
+        </li>
+      <?php endif; ?>
     </ul>
 
     <hr>
@@ -82,15 +91,11 @@ require __DIR__ . '/includes/header.php';
     <?php elseif (!$u): ?>
       <a href="login.php" class="btn btn-primary btn-lg">Log in to buy</a>
     <?php else: ?>
-      <form action="buy.php" method="post" class="d-inline">
-        <?= csrf_field() ?>
-        <input type="hidden" name="listing_id" value="<?= (int)$b['id'] ?>">
-        <button class="btn btn-primary btn-lg">
-          <i class="bi bi-shield-lock"></i> Buy with escrow protection
-        </button>
-      </form>
+      <a href="checkout.php?id=<?= (int)$b['id'] ?>" class="btn btn-primary btn-lg">
+        <i class="bi bi-shield-lock"></i> Buy with escrow protection
+      </a>
       <p class="small text-muted mt-2">
-        Your <?= money($b['price']) ?> is held safely. The seller is only paid
+        Your <?= money($b['price']) ?> is held in escrow. The seller is only paid
         after you confirm you received the textbook.</p>
     <?php endif; ?>
   </div>
