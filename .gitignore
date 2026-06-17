@@ -10,6 +10,8 @@ _d3_unpacked/
 # Deployment artifacts
 htdocs/unibooks.zip
 htdocs/unibooks*.zip
+unibooks*.zip
+*.zip
 
 # User-uploaded book images (keep the folder, not its contents)
 htdocs/assets/uploads/*
