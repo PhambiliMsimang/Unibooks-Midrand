@@ -27,28 +27,30 @@ try {
     $hash = fn(string $pw) => password_hash($pw, PASSWORD_DEFAULT);
 
     $insertUser = $pdo->prepare(
-        'INSERT INTO users (full_name, email, password_hash, role_id, campus, phone, id_number)
-         VALUES (?,?,?,?,?,?,?)'
+        'INSERT INTO users (full_name, email, password_hash, role_id, campus, phone,
+                            id_number, payout_method, payout_details)
+         VALUES (?,?,?,?,?,?,?,?,?)'
     );
 
     // --- Admin ---
     $insertUser->execute(['Site Administrator', 'admin@unibooks.co.za',
-        $hash('Admin@123'), $roleAdmin, 'Midrand HQ', '0110000000', null]);
+        $hash('Admin@123'), $roleAdmin, 'Midrand HQ', '0110000000',
+        null, null, null]);
 
-    // --- Demo students ---  (ID numbers are clearly-fake demo placeholders)
+    // --- Demo students ---  (ID numbers + bank details are fake demo placeholders)
     $insertUser->execute(['Thabo Mokoena', 'thabo@student.co.za',
         $hash('Student@123'), $roleStudent, 'Eduvos Midrand', '0821112222',
-        '0001015800082']);
+        '0001015800082', 'Bank transfer (EFT)', 'FNB · 6271xxxx234']);
     $thabo = (int) $pdo->lastInsertId();
 
     $insertUser->execute(['Aisha Patel', 'aisha@student.co.za',
         $hash('Student@123'), $roleStudent, 'Stadio Midrand', '0833334444',
-        '0002020800089']);
+        '0002020800089', 'Bank transfer (EFT)', 'Capitec · 1489xxxx556']);
     $aisha = (int) $pdo->lastInsertId();
 
     $insertUser->execute(['Lerato Dlamini', 'lerato@student.co.za',
         $hash('Student@123'), $roleStudent, 'Eduvos Midrand', '0845556666',
-        '0003150800086']);
+        '0003150800086', 'Cash on collection', 'Cash when we meet on campus']);
     $lerato = (int) $pdo->lastInsertId();
 
     // --- Sample listings ---

@@ -6,7 +6,9 @@ require_login();
 $u = current_user();
 $errors = [];
 $old = ['title'=>'','author'=>'','isbn'=>'','course_code'=>'','edition'=>'',
-        'condition_grade'=>'good','price'=>'','description'=>''];
+        'condition_grade'=>'good','price'=>'','description'=>'',
+        'payout_method'=>$u['payout_method'] ?? 'Bank transfer (EFT)',
+        'payout_details'=>$u['payout_details'] ?? ''];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
@@ -19,6 +21,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!in_array($old['condition_grade'], ['new','like_new','good','fair'], true)) {
         $errors[] = 'Choose a valid condition.';
     }
+    if ($old['payout_details'] === '') {
+        $errors[] = 'Enter your payout details so you can be paid when the book sells.';
+    }
 
     $image = '';
     if (!$errors) {
@@ -30,6 +35,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$errors) {
+        // Save the seller's payout details to their profile (they belong to the
+        // user, not the listing - a seller is paid the same way for every book).
+        db()->prepare('UPDATE users SET payout_method=?, payout_details=? WHERE id=?')
+            ->execute([$old['payout_method'], $old['payout_details'], $u['id']]);
+
         $stmt = db()->prepare(
             'INSERT INTO listings
                (seller_id, title, author, isbn, course_code, edition,
@@ -112,6 +122,32 @@ require __DIR__ . '/includes/header.php';
         <label class="form-label">Cover photo (JPG/PNG/WEBP, max 2 MB)</label>
         <input class="form-control" type="file" name="image" accept="image/*">
       </div>
+
+      <hr>
+      <h6 class="fw-bold"><i class="bi bi-cash-coin"></i> Payout details</h6>
+      <p class="small text-muted">
+        When a buyer confirms they received this book, the escrow is released
+        and your money is paid out to the details below. These are saved to your
+        profile and reused for future sales.
+      </p>
+      <div class="row">
+        <div class="col-md-5 mb-3">
+          <label class="form-label">Payout method *</label>
+          <select class="form-select" name="payout_method">
+            <?php foreach (['Bank transfer (EFT)', 'Cash on collection', 'Other'] as $m): ?>
+              <option value="<?= e($m) ?>" <?= $old['payout_method']===$m?'selected':'' ?>>
+                <?= e($m) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+        <div class="col-md-7 mb-3">
+          <label class="form-label">Payout details *</label>
+          <input class="form-control" name="payout_details"
+                 value="<?= e($old['payout_details']) ?>"
+                 placeholder="e.g. FNB · 6271xxxx234  (or 'Cash when we meet')">
+        </div>
+      </div>
+
       <button class="btn btn-primary">Publish listing</button>
     </form>
   </div>

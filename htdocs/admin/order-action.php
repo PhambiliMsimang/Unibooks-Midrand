@@ -38,10 +38,23 @@ $wasDisputed = !empty($order['dispute_reason']);
 $strikeThreshold = 3;
 
 if ($action === 'release') {
-    db()->prepare("UPDATE orders SET escrow_status='released' WHERE id=?")->execute([$id]);
+    // Simulate the escrow -> seller payout (no real money moves).
+    $payoutRef = 'PAYOUT-' . strtoupper(bin2hex(random_bytes(3)));
+    $sellerStmt = db()->prepare(
+        'SELECT payout_method, payout_details FROM users WHERE id = ?'
+    );
+    $sellerStmt->execute([$order['seller_id']]);
+    $seller = $sellerStmt->fetch();
+
+    db()->prepare("UPDATE orders SET escrow_status='released', payout_ref=? WHERE id=?")
+        ->execute([$payoutRef, $id]);
     db()->prepare("UPDATE listings SET status='sold' WHERE id=?")
         ->execute([$order['listing_id']]);
-    flash('Funds released to the seller.');
+
+    $dest = $seller && $seller['payout_details']
+        ? ' to ' . $seller['payout_method'] . ' (' . $seller['payout_details'] . ')'
+        : '';
+    flash('Funds released to the seller' . $dest . '. Payout reference ' . $payoutRef . '.');
 
     if ($wasDisputed) {
         // Buyer raised a dispute that admin decided against - strike on buyer.

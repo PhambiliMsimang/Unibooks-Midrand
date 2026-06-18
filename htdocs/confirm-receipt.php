@@ -28,11 +28,26 @@ if (!$order) {
 }
 
 if ($action === 'confirm') {
-    db()->prepare('UPDATE orders SET escrow_status = "released" WHERE id = ?')
-        ->execute([$orderId]);
+    // Simulate the escrow -> seller payout. Generate a payout reference and
+    // look up where the seller asked to be paid. No real money moves.
+    $payoutRef = 'PAYOUT-' . strtoupper(bin2hex(random_bytes(3)));
+
+    $sellerStmt = db()->prepare(
+        'SELECT full_name, payout_method, payout_details FROM users WHERE id = ?'
+    );
+    $sellerStmt->execute([$order['seller_id']]);
+    $seller = $sellerStmt->fetch();
+
+    db()->prepare('UPDATE orders SET escrow_status = "released", payout_ref = ? WHERE id = ?')
+        ->execute([$payoutRef, $orderId]);
     db()->prepare('UPDATE listings SET status = "sold" WHERE id = ?')
         ->execute([$order['listing_id']]);
-    flash('Thank you! The seller has been paid. Enjoy your textbook.');
+
+    $dest = $seller && $seller['payout_details']
+        ? ' to ' . $seller['payout_method'] . ' (' . $seller['payout_details'] . ')'
+        : '';
+    flash('Thank you! ' . money($order['amount']) . ' has been released from escrow'
+        . $dest . '. Payout reference ' . $payoutRef . '. Enjoy your textbook.');
 } elseif ($action === 'dispute') {
     $reason = trim((string) ($_POST['reason'] ?? ''));
     if (strlen($reason) < 10) {

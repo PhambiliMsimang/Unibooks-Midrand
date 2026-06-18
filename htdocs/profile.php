@@ -8,11 +8,13 @@ $ok = false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
-    $name   = clean($_POST['full_name'] ?? $u['full_name']);
-    $campus = clean($_POST['campus'] ?? '');
-    $phone  = clean($_POST['phone'] ?? '');
-    $new    = (string) ($_POST['password'] ?? '');
-    $confirm= (string) ($_POST['confirm'] ?? '');
+    $name    = clean($_POST['full_name'] ?? $u['full_name']);
+    $campus  = clean($_POST['campus'] ?? '');
+    $phone   = clean($_POST['phone'] ?? '');
+    $payMeth = clean($_POST['payout_method'] ?? '');
+    $payDet  = clean($_POST['payout_details'] ?? '');
+    $new     = (string) ($_POST['password'] ?? '');
+    $confirm = (string) ($_POST['confirm'] ?? '');
 
     if ($name === '') {
         $errors[] = 'Name cannot be empty.';
@@ -22,8 +24,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$errors) {
-        db()->prepare('UPDATE users SET full_name=?, campus=?, phone=? WHERE id=?')
-            ->execute([$name, $campus, $phone, $u['id']]);
+        db()->prepare('UPDATE users SET full_name=?, campus=?, phone=?, payout_method=?, payout_details=? WHERE id=?')
+            ->execute([$name, $campus, $phone, $payMeth, $payDet, $u['id']]);
         if ($new !== '') {
             db()->prepare('UPDATE users SET password_hash=? WHERE id=?')
                 ->execute([password_hash($new, PASSWORD_DEFAULT), $u['id']]);
@@ -58,6 +60,25 @@ require __DIR__ . '/includes/header.php';
         <div class="col-md-5 mb-3"><label class="form-label">Phone</label>
           <input class="form-control" name="phone" value="<?= e($u['phone']) ?>"></div>
       </div>
+
+      <hr>
+      <h6 class="fw-bold"><i class="bi bi-cash-coin"></i> Payout details (for sellers)</h6>
+      <p class="small text-muted">Where your money is paid out when a buyer confirms
+        receipt of a book you sold.</p>
+      <div class="row">
+        <div class="col-md-5 mb-3"><label class="form-label">Payout method</label>
+          <select class="form-select" name="payout_method">
+            <?php foreach (['Bank transfer (EFT)', 'Cash on collection', 'Other'] as $m): ?>
+              <option value="<?= e($m) ?>" <?= ($u['payout_method']??'')===$m?'selected':'' ?>>
+                <?= e($m) ?></option>
+            <?php endforeach; ?>
+          </select></div>
+        <div class="col-md-7 mb-3"><label class="form-label">Payout details</label>
+          <input class="form-control" name="payout_details"
+                 value="<?= e($u['payout_details'] ?? '') ?>"
+                 placeholder="e.g. FNB · 6271xxxx234"></div>
+      </div>
+
       <hr><p class="small text-muted">Leave blank to keep your current password.</p>
       <div class="row">
         <div class="col-md-6 mb-3"><label class="form-label">New password</label>
