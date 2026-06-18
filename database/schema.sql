@@ -33,20 +33,22 @@ INSERT INTO roles (name, description) VALUES
 
 -- -----------------------------------------------------------------------------
 --  users
+--    id_number                  : 13-digit SA ID captured at registration
+--    payout_method / _details   : where a seller is paid when escrow releases
 -- -----------------------------------------------------------------------------
 CREATE TABLE users (
-    id            INT AUTO_INCREMENT PRIMARY KEY,
-    full_name     VARCHAR(120) NOT NULL,
-    email         VARCHAR(160) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
-    role_id       INT          NOT NULL,
+    id             INT AUTO_INCREMENT PRIMARY KEY,
+    full_name      VARCHAR(120) NOT NULL,
+    email          VARCHAR(160) NOT NULL UNIQUE,
+    password_hash  VARCHAR(255) NOT NULL,
+    role_id        INT          NOT NULL,
     campus         VARCHAR(60)  DEFAULT NULL,
     phone          VARCHAR(20)  DEFAULT NULL,
     id_number      VARCHAR(20)  DEFAULT NULL,
     payout_method  VARCHAR(40)  DEFAULT NULL,
     payout_details VARCHAR(120) DEFAULT NULL,
-    status        ENUM('active','suspended') NOT NULL DEFAULT 'active',
-    created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    status         ENUM('active','suspended') NOT NULL DEFAULT 'active',
+    created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_users_role FOREIGN KEY (role_id) REFERENCES roles(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -78,17 +80,21 @@ CREATE TABLE listings (
 --     released  buyer confirmed receipt -> seller is paid out
 --     refunded  admin refunded the buyer (failed/disputed deal)
 --     disputed  buyer raised a dispute, awaiting admin decision
+--
+--  payment_ref    : sandbox gateway reference captured at checkout (SBX-...)
+--  payout_ref     : simulated payout reference generated on release (PAYOUT-...)
+--  dispute_reason : the buyer's written reason when an order is disputed
 -- -----------------------------------------------------------------------------
 CREATE TABLE orders (
     id             INT AUTO_INCREMENT PRIMARY KEY,
-    listing_id     INT          NOT NULL,
-    buyer_id       INT          NOT NULL,
-    seller_id      INT          NOT NULL,
+    listing_id     INT           NOT NULL,
+    buyer_id       INT           NOT NULL,
+    seller_id      INT           NOT NULL,
     amount         DECIMAL(10,2) NOT NULL,
-    payment_ref    VARCHAR(40)  DEFAULT NULL,
-    payout_ref     VARCHAR(40)  DEFAULT NULL,
+    payment_ref    VARCHAR(40)   DEFAULT NULL,
+    payout_ref     VARCHAR(40)   DEFAULT NULL,
     escrow_status  ENUM('held','released','refunded','disputed') NOT NULL DEFAULT 'held',
-    dispute_reason TEXT         DEFAULT NULL,
+    dispute_reason TEXT          DEFAULT NULL,
     created_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_orders_listing FOREIGN KEY (listing_id) REFERENCES listings(id),
     CONSTRAINT fk_orders_buyer   FOREIGN KEY (buyer_id)   REFERENCES users(id),
